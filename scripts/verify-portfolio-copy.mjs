@@ -31,7 +31,13 @@ assert.equal(home.includes("marquee-track"), false, "Remove repeated scrolling s
 assert.ok(home.includes('className="manifesto-strip-quote reveal">{MANIFESTO_QUOTE}'));
 assert.equal(home.includes("I began in people-focused operations and customer success"), false);
 assert.ok(home.includes("I started in customer support and operations, where talking with clients all day showed me how much time repetitive replies take. That's why I build systems that protect the human side of the work."));
-assert.ok(home.includes("Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. People skills and clear communication carried the work. Answering inquiries one by one took hours every day, which is the problem that later pointed me toward automation."));
+assert.ok(home.includes("Design and build n8n, GoHighLevel, and AI workflow systems for lead capture, qualification, routing, and follow-up. Work includes voice AI with Retell AI, CRM pipelines, funnels, and email and SMS journeys, tested and handed off so teams can run them on their own."), "Exact freelance description must be present");
+assert.ok(home.includes("Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. Answering inquiries one by one took hours every day, which later pointed me toward automation."), "Exact operations description must be present");
+assert.ok(home.includes('<div><span>PREVIOUS</span><span>AUGUST 2021 — AUGUST 2024</span></div>'), "Third-row date belongs in left label");
+assert.ok(home.includes('<h3>Operations &amp; Customer Success</h3>'), "Third-row title must contain no date");
+assert.ok(!home.includes('Operations &amp; Customer Success · Aug 2021 – Aug 2024'), "Date must not repeat in third-row title");
+assert.ok(!home.includes('People skills and clear communication carried the work.'), "Old third-row description must be removed");
+assert.ok(home.includes("<article className=\"timeline-row reveal\"><div><span>INDEPENDENT PROJECTS</span><span>SEPTEMBER 2024 — MARCH 2025</span></div><div><h3>AI Automation Developer</h3><p>Independent Projects</p></div><p>Independent projects using n8n, GoHighLevel, AI workflows, APIs, and webhooks. This stage represents independent project development rather than continuous paid client employment.</p></article>"), "Independent-project row must remain completely unchanged");
 assert.ok(!home.includes("[CONFIRMED METRIC]") && !home.includes("about 40% growth") && !home.includes("about 80% more"), "Do not publish unconfirmed metric placeholders");
 const aboutPage = await readFile("app/about/page.tsx", "utf8");
 assert.equal(aboutPage.includes("I began in people-focused operations and"), false);
