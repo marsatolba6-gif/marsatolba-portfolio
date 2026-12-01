@@ -14,7 +14,7 @@ assert.deepEqual(names, ["DISCOVER", "MAP", "BUILD", "TEST", "IMPROVE"]);
 assert.match(process[1], /triggers, decisions, data, responsibilities, exceptions, and measurable outcomes/);
 
 assert.equal(
-  [...home.matchAll(/PROCESS_STEPS\\.map\\(\\(\\[num, title, copy\\]\\)/g)].length,
+  [...home.matchAll(/PROCESS_STEPS\.map\(\(\[num, title, copy\]\)/g)].length,
   1,
   "Display five canonical process steps only once",
 );
@@ -30,7 +30,7 @@ assert.equal(home.includes("manifesto-flow"), false, "Use a short manifesto stri
 assert.equal(home.includes("marquee-track"), false, "Remove repeated scrolling stack");
 assert.ok(home.includes('className="manifesto-strip-quote reveal">{MANIFESTO_QUOTE}'));
 assert.equal([...home.matchAll(/I began in people-focused operations and customer success/g)].length, 1);
-assert.equal([...home.matchAll(/AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows\\./g)].length, 1);
+assert.equal([...home.matchAll(/AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows\./g)].length, 1);
 assert.ok(home.includes("rather than continuous paid client employment."));
 assert.equal([...home.matchAll(/<article className="timeline-row reveal">/g)].length, 3);
 assert.equal([...home.matchAll(/<li><strong>/g)].length, 4, "Keep four engagement types");
@@ -69,19 +69,19 @@ assert.deepEqual(toolLabels, allowed, "Only approved tools may appear in the sta
 for (const skill of ["OAuth", "Google Apps Script", "Trello connected with n8n", "Meta Ads Manager", "AppSheet", "Slack", "Supabase (via n8n)", "Gmail"])
   assert.ok(content.includes('"' + skill + '"'), "Missing approved skill: " + skill);
 assert.ok(toolLabels.includes("Slack") && toolLabels.includes("Supabase (via n8n)"), "Current resume skills must be represented");
-const groupsBlock = content.match(/export const STACK_GROUPS = \\[([\\s\\S]*?)\\] as const;/);
+const groupsBlock = content.match(/export const STACK_GROUPS = \[([\s\S]*?)\] as const;/);
 assert.ok(groupsBlock, "Four stack groups must exist");
-const grouped = [...groupsBlock[1].matchAll(/\\{ label: "[^"]+", tools: \\[([^\\]]+)\\] \\}/g)]
+const grouped = [...groupsBlock[1].matchAll(/\{ label: "[^"]+", tools: \[([^\]]+)\] \}/g)]
   .flatMap((match) => [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]));
-assert.equal([...groupsBlock[1].matchAll(/\\{ label:/g)].length, 4, "Exactly four groups");
+assert.equal([...groupsBlock[1].matchAll(/\{ label:/g)].length, 4, "Exactly four groups");
 assert.equal(new Set(grouped).size, grouped.length, "No tool may appear twice");
 assert.deepEqual([...grouped].sort(), [...allowed].sort(), "Every approved tool appears once");
-assert.equal([...content.matchAll(/\\["(WORK|HOW I WORK|ABOUT|STACK|CONTACT)", "#/g)].length, 5);
+assert.equal([...content.matchAll(/\["(WORK|HOW I WORK|ABOUT|STACK|CONTACT)", "#/g)].length, 5);
 assert.ok(!home.includes("stack-extra-lines"), "Do not add extra standalone stack cards");
 
 assert.equal([...config.matchAll(/bookingUrl:/g)].length, 1, "Keep one booking URL source");
 assert.match(config, /https:\/\/calendly\.com\/marsatolba6\/30min/);
-assert.equal([...home.matchAll(/SITE_CONFIG\.bookingUrl\.trim\(\)/g)].length, 2, "Exactly hero and contact booking CTA");
+assert.equal([...home.matchAll(/SITE_CONFIG\.bookingUrl\.trim\(\)/g)].length, 1, "The contact CTA remains conditional; the hero uses the booking link directly");
 assert.ok(home.includes("<ContactForm />{SITE_CONFIG.bookingUrl"), "Keep the contact form beside the booking CTA");
 assert.match(home, /SITE_CONFIG\.typicalReplyTime\.trim\(\)/);
 assert.match(home, /SITE_CONFIG\.contactNextSteps\.map/);
