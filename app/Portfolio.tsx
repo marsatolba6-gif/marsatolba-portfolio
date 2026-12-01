@@ -11,7 +11,6 @@ import SystemArt from "./_components/SystemArt";
 import {
   INTRO_ROTATION_TERMS,
   INTRO_TIMING,
-  MANIFESTO_LINES,
   MANIFESTO_QUOTE,
   NAVIGATION_ITEMS,
   PROCESS_STEPS,
@@ -388,74 +387,57 @@ export default function Portfolio() {
           </div>
         </section>
 
-        <section ref={manifestoFlowRef} className="manifesto-flow theme-dark" data-theme="dark" aria-label="Personal manifesto">
-          <div className="manifesto-stage">
-            <div className="manifesto-meta">
-              <span>MARS / PERSONAL MANIFESTO</span>
-              <span>PURPOSE → WISDOM → EXCELLENCE</span>
-            </div>
-            <blockquote className="manifesto-quote" aria-label={MANIFESTO_QUOTE}>
-              {MANIFESTO_LINES.map((line) => (
-                <span className="manifesto-line" key={line} aria-hidden="true"><span>{line}</span></span>
-              ))}
-            </blockquote>
-            <div className="manifesto-signature-slot">
-              <svg className="manifesto-signature-mark" viewBox="0 0 210 145" role="img" aria-label="Angular handwritten signature mark">
-                <path className="manifesto-signature-stroke" pathLength="1" d="M29 72 L188 26" />
-                <path className="manifesto-signature-stroke" pathLength="1" d="M51 125 L101 52 L136 19" />
-                <path className="manifesto-signature-stroke" pathLength="1" d="M71 98 L105 64 L102 71 L124 54 L96 109 L188 26" />
-              </svg>
-            </div>
-            <span className="manifesto-scroll">SCROLL TO REVEAL ↓</span>
-            <span className="manifesto-index" aria-hidden="true">IV</span>
-          </div>
-        </section>
-
-        <aside className="work-contact-bridge theme-dark" data-theme="dark" aria-label="Start a conversation">
-          <p>HAVE A PROCESS, HANDOFF, OR FOLLOW-UP SYSTEM THAT NEEDS A CLEARER FLOW?</p>
-          <a href="#contact" onClick={() => track("Contact CTA Clicked", { source: "work_bridge" })}>START A CONVERSATION ↗</a>
-        </aside>
-
         <section id="process" className="process theme-light" data-theme="light">
           <div className="process-layout">
             <div className="process-intro reveal">
-              <p className="eyebrow">03 / PROCESS</p>
+              <p className="eyebrow">HOW I WORK</p>
               <h2>From Friction<br />to Flow.</h2>
-              <div className="process-quote"><p>“The goal is not to automate more. It is to create a better way of working.”</p><span>Technology earns its place when it removes friction, supports people, and makes the outcome more reliable.</span></div>
+              <div className="process-quote">
+                <p>I START WITH THE PROCESS.</p>
+                <span>Before automating anything, I ask where the team is losing time, where leads or tasks are falling through, and which steps should be automated and which simply need a better process. I build systems that are clear, practical, and maintainable.</span>
+              </div>
             </div>
             <div className="process-steps">
               {PROCESS_STEPS.map(([num, title, copy]) => <article key={num} className="process-step reveal"><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}
             </div>
           </div>
+          <div className="process-principles reveal">
+            <p className="eyebrow">WORKING PRINCIPLES</p>
+            <div className="principle-list">
+              <span>RELIABILITY BY DESIGN</span>
+              <span>COMMUNICATION WITH CLARITY</span>
+              <span>SYSTEMS PEOPLE CAN OWN</span>
+              <span>CONTINUOUS REFINEMENT</span>
+            </div>
+          </div>
         </section>
 
-        <section id="experience" className="experience theme-dark" data-theme="dark">
-          <div className="experience-head reveal"><p className="eyebrow inverse">04 / EXPERIENCE</p><h2>FROM OPERATIONS<br />TO SYSTEMS.</h2></div>
+        <section id="about" className="experience theme-dark" data-theme="dark">
+          <div className="experience-head reveal">
+            <p className="eyebrow inverse">ABOUT + EXPERIENCE</p>
+            <h2>FROM OPERATIONS<br />TO SYSTEMS.</h2>
+            <div className="about-experience-intro">
+              <Image src="/assets/mars-atolba-photo.jpg" alt="Mars Atolba" width={150} height={150} quality={95} sizes="(max-width: 520px) 110px, 150px" loading="lazy" className="about-experience-photo" />
+              <p>I began in people-focused operations and customer success, where I learned to see the hidden handoffs, delays, and repetitive work shaping every customer and team experience.</p>
+            </div>
+          </div>
           <div className="timeline">
-            <article className="timeline-row reveal"><div><span>CURRENT</span><span>MARCH 2025 — PRESENT</span></div><div><h3>AI Automation Specialist</h3><p>Independent / Freelance</p></div><p>AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows.</p></article>
+            <article className="timeline-row reveal"><div><span>CURRENT</span><span>MARCH 2025 — PRESENT</span></div><div><h3>AI Automation Specialist</h3><p>Independent / Freelance</p></div><p>Lead capture, qualification, routing, and follow-up.</p></article>
             <article className="timeline-row reveal"><div><span>INDEPENDENT PROJECTS</span><span>SEPTEMBER 2024 — MARCH 2025</span></div><div><h3>AI Automation Developer</h3><p>Independent Projects</p></div><p>Independent projects using n8n, GoHighLevel, AI workflows, APIs, and webhooks. This stage represents independent project development rather than continuous paid client employment.</p></article>
-            <article className="timeline-row reveal"><div><span>PREVIOUS</span><span>AUGUST 2021 — AUGUST 2024</span></div><div><h3>Operations &amp; Customer Success</h3><p>Local Businesses and Personal Ventures</p></div><p>I began in people-focused operations and customer success, where I learned to see the hidden handoffs, delays, and repetitive work shaping every customer and team experience.</p></article>
+            <article className="timeline-row reveal"><div><span>PREVIOUS</span><span>AUGUST 2021 — AUGUST 2024</span></div><div><h3>Operations &amp; Customer Success</h3><p>Local Businesses and Personal Ventures</p></div></article>
           </div>
         </section>
 
         <section id="stack" className="stack theme-light" data-theme="light">
-          <div className="stack-head reveal"><p className="eyebrow">05 / STACK</p><h2>Technical<br />stack.</h2></div>
-          <div className="marquee" aria-label="Core tools"><div className="marquee-track">{[0, 1].map((set) => <div className="marquee-set" key={set}>{STACK_TOOLS.map((tool, index) => <Fragment key={tool}>{index > 0 && <i>+</i>}<span>{tool}</span></Fragment>)}</div>)}</div></div>
-          <div className="stack-grid reveal">
-            <article><span>AI & LLM WORK</span><p>LLM workflow design, prompt systems, structured outputs, validation, and human-reviewed AI assistance.</p></article>
-            <article><span>AUTOMATION</span><p>n8n orchestration, decision logic, data transformation, error handling, testing, and monitoring.</p></article>
-            <article><span>INTEGRATIONS</span><p>Connected data and actions across APIs, webhooks, Google Sheets, and Google Calendar.</p><ul className="stack-card-details">{STACK_DETAILS.integrations.map((skill) => <li key={skill}>{skill}</li>)}</ul></article>
-            <article><span>CRM & BUSINESS SYSTEMS</span><p>GoHighLevel pipelines, funnels, calendars, forms, and intentional email and SMS journeys.</p><ul className="stack-card-details">{STACK_DETAILS.crm.map((skill) => <li key={skill}>{skill}</li>)}</ul></article>
+          <div className="stack-head reveal"><p className="eyebrow">STACK</p><h2>Technical<br />stack.</h2></div>
+          <div className="stack-grid stack-groups reveal">
+            {STACK_GROUPS.map(({ label, tools }) => (
+              <article key={label}>
+                <span>{label}</span>
+                <p>{tools.join(" · ")}</p>
+              </article>
+            ))}
           </div>
-        </section>
-
-        <section className="principles theme-light" data-theme="light">
-          <div className="principles-visual reveal" aria-hidden="true">
-            <div className="method-title"><span>MARS / METHOD</span><strong>From Friction<br />to Flow.</strong></div>
-            <div className="method-track"><i />{PROCESS_STEPS.map(([num, title]) => <span key={num}>{num} / {title}</span>)}</div>
-            <div className="method-signal"><span>PROCESS FIRST</span><span>HUMAN IN THE LOOP</span><span>MEASURED OUTCOME</span></div>
-          </div>
-          <div className="principles-copy reveal"><p className="eyebrow">HOW I WORK</p><h2>Working<br />principles.</h2><div className="principle-list"><span>RELIABILITY BY DESIGN</span><span>COMMUNICATION WITH CLARITY</span><span>SYSTEMS PEOPLE CAN OWN</span><span>CONTINUOUS REFINEMENT</span></div></div>
         </section>
 
         <section className="principles ways-to-work theme-light" data-theme="light" aria-labelledby="ways-to-work-title">
@@ -474,6 +456,11 @@ export default function Portfolio() {
           </div>
         </section>
 
+        <section className="manifesto-strip theme-dark" data-theme="dark" aria-label="Personal manifesto">
+          <p className="eyebrow inverse">PERSONAL MANIFESTO</p>
+          <blockquote className="manifesto-strip-quote reveal">{MANIFESTO_QUOTE}</blockquote>
+        </section>
+
         <section id="contact" className="contact theme-dark" data-theme="dark">
           <div className="contact-layout reveal">
             <div className="contact-primary"><p className="eyebrow inverse">06 / CONTACT</p><h2>Let&apos;s build what<br />moves work forward.</h2><ContactForm />{SITE_CONFIG.bookingUrl.trim() && <a className="contact-booking-link" href={SITE_CONFIG.bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => track("Booking Opened", { source: "contact" })}>BOOK A 30-MINUTE CALL <span aria-hidden="true">↗</span></a>}</div>
@@ -484,12 +471,10 @@ export default function Portfolio() {
               <a href={`mailto:${SITE_CONFIG.email}`}><span>EMAIL</span>{SITE_CONFIG.email} ↗</a>
               <a href={SITE_CONFIG.linkedIn} target="_blank" rel="noreferrer" onClick={() => track("LinkedIn Opened", { source: "contact" })}><span>LINKEDIN</span>linkedin.com/in/automatewithmars ↗</a>
               <a href="https://github.com/marsatolba6-gif" target="_blank" rel="noreferrer" onClick={() => track("GitHub Opened", { source: "contact" })}><span>GITHUB</span>github.com/marsatolba6-gif ↗</a>
-              <p><span>LOCATION</span>Remote / Philippines<br />Available for global teams</p>
               <div className="contact-actions"><a className="pill pill-inverse" href="/assets/Mars-Atolba-Resume.pdf" target="_blank" rel="noreferrer" onClick={() => track("Resume Opened", { source: "contact" })}>VIEW RESUME ↗</a></div>
             </aside>
           </div>
-          <div className="footer-word" aria-label="Elevate. Automate. Excel."><span>Elevate.</span><span>Automate.</span><span>Excel.</span></div>
-          <div className="footer-bottom"><span>© {CURRENT_YEAR} {SITE_CONFIG.name}</span><span>Remote / Philippines · <a href="/about">ABOUT ↗</a></span><span>This form is delivered through FormSubmit.</span></div>
+          <div className="footer-bottom"><span>© {CURRENT_YEAR} {SITE_CONFIG.name}</span><span><a href="/about">ABOUT ↗</a></span><span>This form is delivered through FormSubmit.</span></div>
         </section>
       </main>
 
