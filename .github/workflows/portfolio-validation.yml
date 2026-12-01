@@ -106,8 +106,19 @@ jobs:
           done
           cat /tmp/portfolio-server.log
           exit 1
-      - name: Install Lighthouse
-        run: npm install --no-save --no-package-lock lighthouse@12.8.2
+      - name: Install Lighthouse and browser regression tools
+        run: npm install --no-save --no-package-lock lighthouse@12.8.2 puppeteer-core@24.15.0
+      - name: Verify no horizontal scroll and all homepage sections at 375px, 768px and desktop
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v google-chrome-stable)"
+          node scripts/check-responsive-homepage.mjs
+      - name: Upload homepage viewport screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: homepage-viewport-screenshots
+          path: viewport-checks/*.png
+          if-no-files-found: ignore
       - name: Mobile Lighthouse before and after
         shell: bash
         run: |
