@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,16 +9,13 @@ import ContactForm from "./_components/ContactForm";
 import ScanStage from "./_components/ScanStage";
 import SystemArt from "./_components/SystemArt";
 import {
-  ABOUT_ROLE_LINES,
-  FEATURED_PROJECT_SLUGS,
   INTRO_ROTATION_TERMS,
   INTRO_TIMING,
   MANIFESTO_LINES,
   MANIFESTO_QUOTE,
   NAVIGATION_ITEMS,
   PROCESS_STEPS,
-  STACK_TOOLS,
-  STACK_DETAILS,
+  STACK_GROUPS,
 } from "./portfolio-content";
 import { getProject, projects, PROJECT_SCOPE, type Project } from "./projects";
 import { SITE_CONFIG } from "./site-config";
@@ -26,7 +23,8 @@ import { getSharpImageSrc } from "./image-quality";
 
 const HeroFluidCanvas = dynamic(() => import("./HeroFluidCanvas"), { ssr: false });
 const CURRENT_YEAR = new Date().getFullYear();
-const featuredProjects = FEATURED_PROJECT_SLUGS.map(getProject).filter((project): project is Project => Boolean(project));
+const featuredProject = getProject("roofflow-voice-ai");
+const otherProjects = projects.filter((project) => project.slug !== "roofflow-voice-ai");
 
 export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,8 +38,6 @@ export default function Portfolio() {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [headerDark, setHeaderDark] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
-  const manifestoFlowRef = useRef<HTMLElement>(null);
-  const aboutRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const projectDialogRef = useRef<HTMLElement>(null);
@@ -98,15 +94,18 @@ export default function Portfolio() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      const reducedTimer = window.setTimeout(() => {
-        setLoadingProgress(100);
-        setIntroPhase("collapse");
-        setIntroVisible(false);
-      }, 0);
-      return () => window.clearTimeout(reducedTimer);
+    let seenIntro = false;
+    try {
+      seenIntro = window.sessionStorage.getItem("portfolio-intro-seen") === "1";
+      window.sessionStorage.setItem("portfolio-intro-seen", "1");
+    } catch { /* Session storage may be unavailable. */ }
+    if (reduced || seenIntro || window.matchMedia("(max-width: 600px)").matches) {
+      setLoadingProgress(100);
+      setIntroPhase("collapse");
+      setIntroVisible(false);
+      return;
     }
-    const capTimer = window.setTimeout(() => setIntroVisible(false), 660);
+    const capTimer = window.setTimeout(() => setIntroVisible(false), 590);
     const started = performance.now();
     let animation = 0;
     let collapseTimer = 0;
@@ -135,247 +134,6 @@ export default function Portfolio() {
       window.clearTimeout(collapseTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(capTimer);
-    };
-  }, []);
-
-  useEffect(() => {
-    const flow = manifestoFlowRef.current;
-    if (!flow || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const stage = flow.querySelector<HTMLElement>(".manifesto-stage");
-    const lines = [...flow.querySelectorAll<HTMLElement>(".manifesto-line > span")];
-    const quote = flow.querySelector<HTMLElement>(".manifesto-quote");
-    const signature = flow.querySelector<HTMLElement>(".manifesto-signature-mark");
-    const signatureStrokes = [...flow.querySelectorAll<SVGPathElement>(".manifesto-signature-stroke")];
-    const scrollCue = flow.querySelector<HTMLElement>(".manifesto-scroll");
-    if (!stage || !quote || !signature || !scrollCue) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clamp = (value: number) => Math.min(1, Math.max(0, value));
-    const smootherstep = (value: number) =>
-      value * value * value * (value * (value * 6 - 15) + 10);
-    const readProgress = () => {
-      const rect = flow.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      return reduced ? 1 : clamp(-rect.top / travel);
-    };
-    const paint = (progress: number) => {
-      const handoff = smootherstep(clamp((progress - 0.9) / 0.1));
-
-      lines.forEach((line, index) => {
-        const reveal = smootherstep(clamp((progress - 0.08 - index * 0.1) / 0.24));
-        const eased = 1 - Math.pow(1 - reveal, 3);
-        line.style.transform = "translate3d(0, " + ((1 - eased) * 112) + "%, 0)";
-        line.style.opacity = String(reveal);
-      });
-
-      const quoteReveal = smootherstep(clamp((progress - 0.04) / 0.68));
-      const signatureReveal = smootherstep(clamp((progress - 0.34) / 0.22));
-      quote.style.opacity = String(quoteReveal);
-      signature.style.opacity = String(signatureReveal);
-      signature.style.transform = "translate3d(0, " + ((1 - signatureReveal) * 24) + "px, 0)";
-      signatureStrokes.forEach((stroke, index) => {
-        const strokeReveal = clamp((signatureReveal - index * 0.12) / (1 - index * 0.12));
-        stroke.style.strokeDashoffset = String(1 - strokeReveal);
-      });
-      scrollCue.style.opacity = String(1 - smootherstep(clamp(progress / 0.15)));
-      stage.style.opacity = String(1 - handoff);
-    };
-
-    let targetProgress = readProgress();
-    let renderedProgress = targetProgress;
-    let frame = 0;
-    let previousTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = Math.min(0.05, Math.max(0.001, (now - previousTime) / 1000));
-      previousTime = now;
-      const smoothing = 1 - Math.exp(-7.5 * elapsed);
-      renderedProgress += (targetProgress - renderedProgress) * smoothing;
-
-      if (Math.abs(targetProgress - renderedProgress) < 0.0004) {
-        renderedProgress = targetProgress;
-      }
-      paint(renderedProgress);
-
-      if (renderedProgress !== targetProgress) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        frame = 0;
-      }
-    };
-
-    const requestUpdate = () => {
-      targetProgress = readProgress();
-      if (!frame && renderedProgress !== targetProgress) {
-        previousTime = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    };
-
-    paint(renderedProgress);
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate, { passive: true });
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
-    };
-  }, []);
-
-  useEffect(() => {
-    const section = aboutRef.current;
-    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const flow = section.querySelector<HTMLElement>(".about-flight-flow");
-    const stage = section.querySelector<HTMLElement>(".about-flight-stage");
-    const targets = [...section.querySelectorAll<HTMLElement>(".about-target-char[data-char-id]")];
-    const flyers = [...section.querySelectorAll<HTMLElement>(".about-flight-char[data-char-id]")];
-    const intro = section.querySelector<HTMLElement>(".about-flight-intro");
-    const scrollCue = section.querySelector<HTMLElement>(".about-flight-scroll");
-    if (!flow || !stage || !intro || !scrollCue) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const clamp = (value: number) => Math.min(1, Math.max(0, value));
-    const smootherstep = (value: number) =>
-      value * value * value * (value * (value * 6 - 15) + 10);
-    const pointOnCurve = (start: number, controlA: number, controlB: number, end: number, progress: number) => {
-      const inverse = 1 - progress;
-      return inverse ** 3 * start
-        + 3 * inverse ** 2 * progress * controlA
-        + 3 * inverse * progress ** 2 * controlB
-        + progress ** 3 * end;
-    };
-    const targetsById = new Map(
-      targets.map((target) => [target.dataset.charId, target]),
-    );
-    const staggerSpan = Math.max(0.65, 1 - flyers.length * 0.009);
-    let flights: {
-      flyer: HTMLElement;
-      target: HTMLElement;
-      index: number;
-      lane: number;
-      side: number;
-      startX: number;
-      startY: number;
-      endX: number;
-      endY: number;
-      controlAX: number;
-      controlAY: number;
-      controlBX: number;
-      controlBY: number;
-    }[] = [];
-
-    const measure = () => {
-      const stageRect = stage.getBoundingClientRect();
-      flights = flyers.flatMap((flyer, index) => {
-        const target = targetsById.get(flyer.dataset.charId);
-        if (!target) return [];
-        const targetRect = target.getBoundingClientRect();
-        const lane = index % 6;
-        const side = index % 2 === 0 ? -1 : 1;
-        const startX = side < 0
-          ? -stageRect.width * (0.08 + lane * 0.018)
-          : stageRect.width * (0.96 + lane * 0.014);
-        const startY = stageRect.height * (0.09 + ((index * 37) % 78) / 100);
-        const endX = targetRect.left - stageRect.left;
-        const endY = targetRect.top - stageRect.top;
-        return [{
-          flyer,
-          target,
-          index,
-          lane,
-          side,
-          startX,
-          startY,
-          endX,
-          endY,
-          controlAX: stageRect.width * (side < 0 ? 0.18 + lane * 0.035 : 0.82 - lane * 0.03),
-          controlAY: stageRect.height * (index % 3 === 0 ? 0.06 : 0.88),
-          controlBX: endX + side * stageRect.width * (0.08 + (index % 4) * 0.015),
-          controlBY: endY + stageRect.height * (index % 2 === 0 ? -0.22 : 0.22),
-        }];
-      });
-    };
-
-    const readProgress = () => {
-      const flowRect = flow.getBoundingClientRect();
-      const travel = Math.max(1, flowRect.height - window.innerHeight);
-      return reduced ? 1 : clamp(-flowRect.top / travel);
-    };
-
-    const paint = (progress: number) => {
-      const flightProgress = smootherstep(clamp((progress - 0.06) / 0.62));
-
-      flights.forEach((flight) => {
-        const staggered = smootherstep(clamp((flightProgress - flight.index * 0.009) / staggerSpan));
-        const eased = smootherstep(staggered);
-        const x = pointOnCurve(flight.startX, flight.controlAX, flight.controlBX, flight.endX, eased);
-        const y = pointOnCurve(flight.startY, flight.controlAY, flight.controlBY, flight.endY, eased);
-        const arrival = smootherstep(clamp((staggered - 0.82) / 0.18));
-        const rotation = flight.side * (1 - eased) * (18 + flight.lane * 3);
-
-        flight.flyer.style.transform = "translate3d(" + x + "px, " + y + "px, 0) rotate(" + rotation + "deg)";
-        flight.flyer.style.opacity = String(1 - arrival);
-        flight.target.style.opacity = String(arrival);
-      });
-
-      const copyReveal = smootherstep(clamp((progress - 0.7) / 0.18));
-      intro.style.opacity = String(copyReveal);
-      intro.style.transform = "translate3d(0, " + ((1 - copyReveal) * 32) + "px, 0)";
-      scrollCue.style.opacity = String(1 - smootherstep(clamp(progress / 0.16)));
-    };
-
-    measure();
-    let targetProgress = readProgress();
-    let renderedProgress = targetProgress;
-    let frame = 0;
-    let previousTime = performance.now();
-    let disposed = false;
-
-    const tick = (now: number) => {
-      const elapsed = Math.min(0.05, Math.max(0.001, (now - previousTime) / 1000));
-      previousTime = now;
-      const smoothing = 1 - Math.exp(-6.5 * elapsed);
-      renderedProgress += (targetProgress - renderedProgress) * smoothing;
-
-      if (Math.abs(targetProgress - renderedProgress) < 0.0004) {
-        renderedProgress = targetProgress;
-      }
-      paint(renderedProgress);
-
-      if (renderedProgress !== targetProgress) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        frame = 0;
-      }
-    };
-
-    const requestUpdate = () => {
-      targetProgress = readProgress();
-      if (!frame && renderedProgress !== targetProgress) {
-        previousTime = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    };
-
-    const onResize = () => {
-      measure();
-      requestUpdate();
-      if (!frame) paint(renderedProgress);
-    };
-
-    paint(renderedProgress);
-    void document.fonts.ready.then(() => {
-      if (disposed) return;
-      measure();
-      paint(renderedProgress);
-    });
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      disposed = true;
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -536,8 +294,8 @@ export default function Portfolio() {
         </a>
         <div className="topbar-controls">
           <nav className="desktop-header-links" aria-label="Quick links">
-            <a href="#work">Work</a>
-            <a href="#contact">Contact</a>
+            {NAVIGATION_ITEMS.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+            <a href="/assets/Mars-Atolba-Resume.pdf" target="_blank" rel="noreferrer" onClick={() => track("Resume Opened", { source: "desktop_nav" })}>Resume</a>
           </nav>
           <button ref={menuButtonRef} className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(true)}>
             <span>MENU</span><span className="menu-icon">+</span>
@@ -548,131 +306,31 @@ export default function Portfolio() {
       <nav ref={menuRef} id="site-menu" className={`site-menu ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen} inert={!menuOpen}>
         <div className="site-menu-inner">
           <p className="eyebrow inverse">NAVIGATION / {CURRENT_YEAR}</p>
-          {NAVIGATION_ITEMS.map(([num, label, href]) => (
-            <a key={href} href={href} onClick={(event) => { event.preventDefault(); navigateFromMenu(href); }}><span>{num}</span>{label}</a>
+          {NAVIGATION_ITEMS.map(([label, href]) => (
+            <a key={href} href={href} onClick={(event) => { event.preventDefault(); navigateFromMenu(href); }}>{label}</a>
           ))}
-          <a href="/assets/Mars-Atolba-Resume.pdf" target="_blank" rel="noreferrer" onClick={() => track("Resume Opened", { source: "menu" })}><span>07</span>RESUME</a>
+          <a href="/assets/Mars-Atolba-Resume.pdf" target="_blank" rel="noreferrer" onClick={() => track("Resume Opened", { source: "menu" })}>RESUME</a>
           <button className="menu-close" type="button" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus(); }}>CLOSE ×</button>
         </div>
       </nav>
 
       <main id="top">
-        <section ref={heroRef} className="hero theme-light" data-theme="light">
+        <section ref={heroRef} className="hero hero-simplified theme-light" data-theme="light">
           <HeroFluidCanvas />
           <div className="hero-meta">
             <p>AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows.</p>
-            <a href="#work" className="pill" onClick={() => track("Hero CTA Clicked", { destination: "work" })}>VIEW WORK ↘</a>
           </div>
-          <h1 className="hero-title">
-            <span className="sr-only">Mars Atolba — AI Automation Specialist</span>
-            <span className="hero-line reveal-word" aria-hidden="true">AUTOMATE</span>
+          <h1 className="hero-title hero-title-simplified">
+            <span className="hero-line reveal-word">Automation that makes sure no lead goes unanswered.</span>
           </h1>
           <div className="hero-footer">
-            <span>AI WORKFLOWS / N8N / GOHIGHLEVEL</span>
-            <span>Elevate. Automate. Excel.</span>
-            <span>PHILIPPINES / REMOTE</span>
+            <span>Remote / Philippines · Available for global teams</span>
           </div>
         </section>
-        <nav className="hero-link-row" aria-label="Start a conversation, book a call, or view resume">
-          <a href="#contact" onClick={() => track("Hero CTA Clicked", { destination: "contact" })}>Start a conversation <span aria-hidden="true">↗</span></a>
-          {SITE_CONFIG.bookingUrl.trim() && <a href={SITE_CONFIG.bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => track("Booking Opened", { source: "hero" })}>Book a call <span aria-hidden="true">↗</span></a>}
-          <a href="/assets/Mars-Atolba-Resume.pdf" target="_blank" rel="noreferrer" onClick={() => track("Resume Opened", { source: "hero" })}>View resume <span aria-hidden="true">↗</span></a>
+        <nav className="hero-link-row hero-action-row" aria-label="Book a call or see RoofFlow">
+          <a className="pill hero-primary-cta" href={SITE_CONFIG.bookingUrl} target="_blank" rel="noopener noreferrer" onClick={() => track("Booking Opened", { source: "hero" })}>Book a call <span aria-hidden="true">↗</span></a>
+          <a className="pill hero-secondary-cta" href="#work" onClick={() => track("Hero CTA Clicked", { destination: "work" })}>See RoofFlow <span aria-hidden="true">↘</span></a>
         </nav>
-
-        <section className="proof-preview theme-dark" data-theme="dark" aria-labelledby="proof-preview-title">
-          <header className="proof-preview-head">
-            <div>
-              <p className="eyebrow inverse">SELECTED SYSTEMS</p>
-              <h2 id="proof-preview-title">BUILT.<br />TESTED.<br />MAPPED.</h2>
-            </div>
-            <p>Independent systems documented through workflow logic, scenario testing, reliability decisions, and clear operational handoffs.</p>
-          </header>
-          <div className="proof-preview-grid">
-            {featuredProjects.map((project) => (
-              <Link className="proof-preview-card" href={`/work/${project.slug}`} key={project.slug} onClick={() => track("Case Study Opened", { project: project.slug, source: "proof_preview" })}>
-                <span>{project.num} / {project.category}</span>
-                <h3>{project.shortName}</h3>
-                <p>{project.testScenarios[0]?.scenario} · {project.testScenarios[1]?.scenario}</p>
-                <strong>READ CASE STUDY ↗</strong>
-              </Link>
-            ))}
-          </div>
-          <footer className="proof-preview-actions">
-            <a href="#work" onClick={() => track("Proof CTA Clicked", { destination: "work" })}>VIEW ALL SIX SYSTEMS ↓</a>
-            <a href="#contact" onClick={() => track("Contact CTA Clicked", { source: "proof_preview" })}>START A CONVERSATION ↗</a>
-          </footer>
-        </section>
-
-        <section ref={aboutRef} id="about" className="about-assembly theme-dark" data-theme="dark">
-          <div className="about-flight-flow">
-            <div className="about-flight-stage">
-              <div className="about-flight-meta">
-                <span>01 / ABOUT ME</span>
-                <span>PEOPLE → PROCESS → SYSTEMS</span>
-              </div>
-              <p className="about-ghost" aria-hidden="true">FROM OPERATIONS TO SYSTEMS</p>
-              <h2 className="about-role" aria-label="An AI Automation Specialist.">
-                {ABOUT_ROLE_LINES.map((line, lineIndex) => (
-                  <span className="about-role-line" key={line} aria-hidden="true">
-                    {[...line].map((character, index) => (
-                      <span
-                        className={`about-target-char${character === " " ? " is-space" : ""}`}
-                        data-char-id={character === " " ? undefined : `${lineIndex}-${index}`}
-                        key={`${line}-${index}`}
-                      >
-                        {character === " " ? "\u00A0" : character}
-                      </span>
-                    ))}
-                  </span>
-                ))}
-              </h2>
-              <div className="about-fliers" aria-hidden="true">
-                {ABOUT_ROLE_LINES.flatMap((line, lineIndex) => [...line].map((character, index) => (
-                  character === " " ? null : (
-                    <span className="about-flight-char" data-char-id={`${lineIndex}-${index}`} key={`fly-${lineIndex}-${index}`}>
-                      {character}
-                    </span>
-                  )
-                )))}
-              </div>
-             <div className="about-flight-intro">
-                <Image
-                  src="/assets/mars-atolba-photo.jpg"
-                  alt="Mars Atolba, AI Automation Specialist"
-                  width={150}
-                  height={150}
-                   quality={95}
-                   sizes="(max-width: 520px) 110px, 150px"
-                   loading="lazy"
-                   className="about-flight-photo"
-                />
-                <p>I began in people-focused operations and customer success, where I learned to see the hidden handoffs, delays, and repetitive work shaping every customer and team experience.</p>
-              <span>MARS, FROM OPERATIONS TO SYSTEMS</span>
-              </div>
-              <span className="about-flight-scroll">SCROLL / ASSEMBLE ↓</span>
-            </div>
-          </div>
-
-
-          <div className="about-belief">
-            <div className="about-journey" aria-hidden="true">
-              <svg viewBox="0 0 1440 650" preserveAspectRatio="none">
-                <path className="journey-line-base" pathLength="1" d="M-70 420 C70 420 90 420 180 420 C285 420 275 180 390 180 C515 180 500 490 640 490 C780 490 790 230 920 230 C1050 230 1080 420 1210 420 C1330 420 1350 300 1510 300" />
-                <path className="journey-line-signal" pathLength="1" d="M-70 420 C70 420 90 420 180 420 C285 420 275 180 390 180 C515 180 500 490 640 490 C780 490 790 230 920 230 C1050 230 1080 420 1210 420 C1330 420 1350 300 1510 300" />
-              </svg>
-              {PROCESS_STEPS.map(([num, label], index) => {
-                const [left, top] = [["12.5%", "64.6%"], ["30%", "27.7%"], ["49%", "75.4%"], ["69%", "35.4%"], ["91%", "64.6%"]][index];
-                return <span className="journey-node" style={{ left, top }} key={num}><i>{num}</i><strong>{label}</strong></span>;
-              })}
-            </div>
-            <div className="about-belief-copy reveal">
-              <span>PROCESS BEFORE PLATFORM</span>
-              <h3>I START WITH<br />THE PROCESS.</h3>
-              <p>Before automating anything, I ask where the team is losing time, where leads or tasks are falling through, and which steps should be automated and which simply need a better process. I build systems that are clear, practical, and maintainable.</p>
-              <div className="about-belief-rule" aria-hidden="true"><i /><b>MARS / WORKING METHOD</b><i /></div>
-            </div>
-          </div>
-        </section>
 
         <section id="work" className="work theme-dark" data-theme="dark">
           <div className="work-intro reveal">
