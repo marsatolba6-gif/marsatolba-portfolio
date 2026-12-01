@@ -334,14 +334,28 @@ export default function Portfolio() {
 
         <section id="work" className="work theme-dark" data-theme="dark">
           <div className="work-intro reveal">
-            <div><p className="eyebrow inverse">02 / SELECTED WORK</p><h2>SYSTEMS</h2><p className="muted-light">Practical systems, built around real work.</p></div>
+            <div><p className="eyebrow inverse">SELECTED WORK</p><h2>SYSTEMS</h2><p className="muted-light">Practical systems, built around real work.</p></div>
             <p className="work-index">06 SYSTEMS<br />AI / CRM / AUTOMATION</p>
           </div>
+          {featuredProject && (
+            <Link className="work-featured reveal" href={`/work/${featuredProject.slug}`} onClick={() => track("Case Study Opened", { project: featuredProject.slug, source: "featured" })}>
+              <div className="work-featured-copy">
+                <p className="eyebrow inverse">FEATURED / VOICE AI <span className="project-demo-tag">Demo · Sample data</span></p>
+                <h3>{featuredProject.name}</h3>
+                <p>{featuredProject.value}</p>
+                <strong>READ CASE STUDY ↗</strong>
+              </div>
+              <div className="work-featured-media">
+                {featuredProject.image && <Image src={getSharpImageSrc(featuredProject.image)} alt="RoofFlow Voice AI workflow" fill unoptimized sizes="(max-width: 900px) 100vw, 50vw" loading="lazy" />}
+              </div>
+            </Link>
+          )}
+          <p className="work-section-note">{PROJECT_SCOPE}</p>
           <div className="work-browser reveal">
-            <div className="work-browser-bar"><span>MARS / WORK INDEX</span><span>SELECT A SYSTEM</span><span>01—06</span></div>
+            <div className="work-browser-bar"><span>MARS / WORK INDEX</span><span>FIVE MORE SYSTEMS</span><span>01—05</span></div>
             <div className="work-browser-layout" onMouseLeave={() => setWorkPreviewVisible(false)}>
               <div className="work-list" aria-label="Selected systems">
-                {projects.map((project) => (
+                {otherProjects.map((project) => (
                   <div
                     key={project.num}
                     className={`work-list-row${workPreviewVisible && previewProject.num === project.num ? " is-active" : ""}`}
@@ -357,11 +371,7 @@ export default function Portfolio() {
                     >
                       <span className="work-list-num">{project.num}</span>
                       <span className="work-list-title"><strong>{project.name}</strong><em>{project.category}</em></span>
-                      <span className="work-list-scope">
-                        {PROJECT_SCOPE}
-                        {project.demoTag && <span className="project-demo-tag">{project.demoTag}</span>}
-                      </span>
-                      <span className="work-list-arrow">QUICK VIEW</span>
+                                            <span className="work-list-arrow">QUICK VIEW</span>
                     </button>
                     <Link className="work-list-case" href={`/work/${project.slug}`} aria-label={`Read full case study: ${project.name}`} onClick={() => track("Case Study Opened", { project: project.slug, source: "work_index" })}>CASE ↗</Link>
                   </div>
