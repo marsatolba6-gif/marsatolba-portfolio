@@ -99,10 +99,12 @@ export default function Portfolio() {
       window.sessionStorage.setItem("portfolio-intro-seen", "1");
     } catch { /* Session storage may be unavailable. */ }
     if (reduced || seenIntro || window.matchMedia("(max-width: 600px)").matches) {
-      setLoadingProgress(100);
-      setIntroPhase("collapse");
-      setIntroVisible(false);
-      return;
+      const skipTimer = window.setTimeout(() => {
+        setLoadingProgress(100);
+        setIntroPhase("collapse");
+        setIntroVisible(false);
+      }, 0);
+      return () => window.clearTimeout(skipTimer);
     }
     const capTimer = window.setTimeout(() => setIntroVisible(false), 590);
     const started = performance.now();
