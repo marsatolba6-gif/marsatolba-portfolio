@@ -1,0 +1,93 @@
+/** Screenshot and regression-check the preview homepage at representative widths. */
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import puppeteer from "puppeteer-core";
+
+const executablePath = process.env.CHROME_BIN;
+assert.ok(executablePath, "Set CHROME_BIN to the installed Chromium/Chrome executable");
+await mkdir("viewport-checks", { recursive: true });
+const browser = await puppeteer.launch({
+  executablePath,
+  headless: true,
+  args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+});
+
+try {
+  for (const width of [375, 768, 1440]) {
+    const page = await browser.newPage();
+    await page.setViewport({ width, height: 850, deviceScaleFactor: 1 });
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+    await page.goto("http://127.0.0.1:3000/", { waitUntil: "networkidle2", timeout: 60000 });
+    await page.evaluate(async () => { await document.fonts.ready; });
+    const result = await page.evaluate(() => {
+      const one = (q) => document.querySelector(q);
+      const many = (q) => [...document.querySelectorAll(q)];
+      const mainText = one("main")?.innerText ?? "";
+      const count = (text) => mainText.split(text).length - 1;
+      const target = [
+        ".hero-title-simplified", ".work-featured", ".work-browser",
+        ".process", ".experience", ".stack-groups", ".ways-to-work",
+        ".manifesto-strip", ".contact"
+      ];
+      const overflowing = target.flatMap(q => many(q).filter(el => {
+        const box = el.getBoundingClientRect();
+        return box.right > window.innerWidth + 2 || box.left < -2;
+      }).map(el => ({ selector: q, right: Math.round(el.getBoundingClientRect().right), left: Math.round(el.getBoundingClientRect().left) })));
+      return {
+        width: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        bodyWidth: document.body.scrollWidth,
+        overflowing,
+        overflowCandidates: many("main *").filter(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.right > window.innerWidth + 1 && rect.left < window.innerWidth;
+        }).sort((a,b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right).slice(0,12).map(el => ({
+          name: el.tagName.toLowerCase(), cls: String(el.className?.baseVal ?? el.className).slice(0,100),
+          right: Math.round(el.getBoundingClientRect().right * 10)/10, left: Math.round(el.getBoundingClientRect().left * 10)/10,
+        })),
+        headline: one("main h1")?.textContent?.trim(),
+        heroCTAs: many(".hero-action-row a").map(a => a.textContent.trim()),
+        caseUrls: [one(".work-featured")?.getAttribute("href"), ...many(".work-list-case").map(a => a.getAttribute("href"))],
+        featuredDemo: one(".work-featured .project-demo-tag")?.textContent?.trim(),
+        stepCount: many("#process .process-step").length,
+        timelineRows: many("#about .timeline-row").length,
+        stackGroups: many("#stack .stack-groups article").length,
+        waysCount: many(".ways-to-work .principle-list li").length,
+        hasPhoto: !!one(".about-experience-photo"),
+        hasForm: one("#contact form")?.getAttribute("action") === "https://formsubmit.co/marsatolba6@gmail.com",
+        hasResume: !!one('#contact a[href="/assets/Mars-Atolba-Resume.pdf"]'),
+        note: mainText.includes("rather than continuous paid client employment"),
+        exactBackgroundOccurrences: count("I began in people-focused operations and customer success"),
+        exactPositioningOccurrences: count("AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows."),
+        processHeadingOccurrences: count("From Friction"),
+        manifestoOccurrences: many(".manifesto-strip blockquote").length,
+        noFooterTagline: !mainText.includes("Elevate. Automate. Excel."),
+      };
+    });
+    console.log(JSON.stringify(result));
+    assert.ok(result.documentWidth <= width + 1 && result.bodyWidth <= width + 1, `Horizontal scroll at ${width}px`);
+    assert.deepEqual(result.overflowing, [], `Clipped primary sections at ${width}px`);
+    assert.equal(result.headline, "Automation that makes sure no lead goes unanswered.");
+    assert.deepEqual(result.heroCTAs, ["Book a call ↗", "See RoofFlow ↘"]);
+    assert.equal(result.caseUrls.length, 6);
+    assert.equal(new Set(result.caseUrls).size, 6);
+    assert.equal(result.caseUrls[0], "/work/roofflow-voice-ai");
+    assert.equal(result.featuredDemo, "Demo · Sample data");
+    assert.equal(result.stepCount, 5);
+    assert.equal(result.timelineRows, 3);
+    assert.equal(result.stackGroups, 4);
+    assert.equal(result.waysCount, 4);
+    assert.ok(result.hasPhoto && result.hasForm && result.hasResume && result.note);
+    assert.equal(result.exactBackgroundOccurrences, 1);
+    assert.equal(result.exactPositioningOccurrences, 1);
+    assert.equal(result.processHeadingOccurrences, 1);
+    assert.equal(result.manifestoOccurrences, 1);
+    assert.ok(result.noFooterTagline);
+    await page.screenshot({ path: `viewport-checks/home-${width}.png`, fullPage: true });
+    await page.close();
+  }
+  console.log("375px, 768px and 1440px: no horizontal scroll, six links, preserved labels, single-copy sections.");
+} finally {
+  await browser.close();
+}
