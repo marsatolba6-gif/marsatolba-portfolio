@@ -58,7 +58,10 @@ try {
         hasForm: one("#contact form")?.getAttribute("action") === "https://formsubmit.co/marsatolba6@gmail.com",
         hasResume: !!one('#contact a[href="/assets/Mars-Atolba-Resume.pdf"]'),
         note: mainText.includes("rather than continuous paid client employment"),
-        exactBackgroundOccurrences: count("I began in people-focused operations and customer success"),
+        oldBackgroundOccurrences: count("I began in people-focused operations and customer success"),
+        newBackgroundOccurrences: count("I started in customer support and operations"),
+        hasUpdatedExperience: mainText.includes("Operations & Customer Success · Aug 2021 – Aug 2024"),
+        hasExperienceDetails: mainText.includes("Ran customer support for a small online business") && !mainText.includes("[CONFIRMED METRIC]"),
         exactPositioningOccurrences: count("AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows."),
         processHeadingOccurrences: count("From Friction"),
         manifestoOccurrences: many(".manifesto-strip blockquote").length,
@@ -79,12 +82,27 @@ try {
     assert.equal(result.stackGroups, 4);
     assert.equal(result.waysCount, 4);
     assert.ok(result.hasPhoto && result.hasForm && result.hasResume && result.note);
-    assert.equal(result.exactBackgroundOccurrences, 1);
+    assert.equal(result.oldBackgroundOccurrences, 0);
+    assert.equal(result.newBackgroundOccurrences, 1);
+    assert.ok(result.hasUpdatedExperience && result.hasExperienceDetails);
     assert.equal(result.exactPositioningOccurrences, 1);
     assert.equal(result.processHeadingOccurrences, 1);
     assert.equal(result.manifestoOccurrences, 1);
     assert.ok(result.noFooterTagline);
     await page.screenshot({ path: `viewport-checks/home-${width}.png`, fullPage: true });
+    await page.goto("http://127.0.0.1:3000/about", { waitUntil: "networkidle2", timeout: 60000 });
+    await page.evaluate(async () => { await document.fonts.ready; });
+    const aboutCheck = await page.evaluate(() => ({
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      containsNewAbout: document.querySelector("main")?.innerText.includes("I started in customer support and operations, where talking with clients all day showed me how much time repetitive replies take."),
+      containsOldAbout: document.querySelector("main")?.innerText.includes("I began in people-focused operations and customer success"),
+      hasCaseStudy: !!document.querySelector('a[href="/work/roofflow-voice-ai"]'),
+    }));
+    console.log(JSON.stringify({ route: "/about", width, ...aboutCheck }));
+    assert.ok(aboutCheck.documentWidth <= width + 1 && aboutCheck.bodyWidth <= width + 1, `About page horizontal scroll at ${width}px`);
+    assert.ok(aboutCheck.containsNewAbout && !aboutCheck.containsOldAbout && aboutCheck.hasCaseStudy);
+    await page.screenshot({ path: `viewport-checks/about-${width}.png`, fullPage: true });
     await page.close();
   }
   console.log("375px, 768px and 1440px: no horizontal scroll, six links, preserved labels, single-copy sections.");

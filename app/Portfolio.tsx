@@ -420,13 +420,19 @@ export default function Portfolio() {
             <h2>FROM OPERATIONS<br />TO SYSTEMS.</h2>
             <div className="about-experience-intro">
               <Image src="/assets/mars-atolba-photo.jpg" alt="Mars Atolba" width={150} height={150} quality={95} sizes="(max-width: 520px) 110px, 150px" loading="lazy" className="about-experience-photo" />
-              <p>I began in people-focused operations and customer success, where I learned to see the hidden handoffs, delays, and repetitive work shaping every customer and team experience.</p>
+              <p>{"I started in customer support and operations, where talking with clients all day showed me how much time repetitive replies take. That's why I build systems that protect the human side of the work."}</p>
             </div>
           </div>
           <div className="timeline">
             <article className="timeline-row reveal"><div><span>CURRENT</span><span>MARCH 2025 — PRESENT</span></div><div><h3>AI Automation Specialist</h3><p>Independent / Freelance</p></div><p>Lead capture, qualification, routing, and follow-up.</p></article>
             <article className="timeline-row reveal"><div><span>INDEPENDENT PROJECTS</span><span>SEPTEMBER 2024 — MARCH 2025</span></div><div><h3>AI Automation Developer</h3><p>Independent Projects</p></div><p>Independent projects using n8n, GoHighLevel, AI workflows, APIs, and webhooks. This stage represents independent project development rather than continuous paid client employment.</p></article>
-            <article className="timeline-row reveal"><div><span>PREVIOUS</span><span>AUGUST 2021 — AUGUST 2024</span></div><div><h3>Operations &amp; Customer Success</h3><p>Local Businesses and Personal Ventures</p></div></article>
+            <article className="timeline-row reveal">
+              <div><span>PREVIOUS</span></div>
+              <div><h3>Operations &amp; Customer Success · Aug 2021 – Aug 2024</h3><p>Customer support and operations, small online business and manufacturing shop</p></div>
+              <div>
+                <p>{"Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. People skills and clear communication carried the work. Answering inquiries one by one took hours every day, which is the problem that later pointed me toward automation."}</p>
+              </div>
+            </article>
           </div>
         </section>
 
