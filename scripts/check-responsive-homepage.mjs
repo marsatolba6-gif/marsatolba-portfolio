@@ -60,7 +60,11 @@ try {
         note: mainText.includes("rather than continuous paid client employment"),
         oldBackgroundOccurrences: count("I began in people-focused operations and customer success"),
         newBackgroundOccurrences: count("I started in customer support and operations"),
-        hasUpdatedExperience: mainText.includes("Operations & Customer Success · Aug 2021 – Aug 2024"),
+        firstRoleCopy: many("#about .timeline-row")[0]?.querySelector(":scope > p")?.textContent?.trim(),
+        thirdRoleLabels: [...(many("#about .timeline-row")[2]?.querySelectorAll(":scope > div:first-child > span") ?? [])].map(el => el.textContent.trim()),
+        thirdRoleTitle: many("#about .timeline-row")[2]?.querySelector("h3")?.textContent?.trim(),
+        thirdRoleSubtitle: many("#about .timeline-row")[2]?.querySelector(":scope > div:nth-child(2) > p")?.textContent?.trim(),
+        thirdRoleCopy: many("#about .timeline-row")[2]?.querySelector(":scope > p")?.textContent?.trim(),
         hasExperienceDetails: mainText.includes("Ran customer support for a small online business") && !mainText.includes("[CONFIRMED METRIC]"),
         exactPositioningOccurrences: count("AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows."),
         processHeadingOccurrences: count("From Friction"),
@@ -84,7 +88,12 @@ try {
     assert.ok(result.hasPhoto && result.hasForm && result.hasResume && result.note);
     assert.equal(result.oldBackgroundOccurrences, 0);
     assert.equal(result.newBackgroundOccurrences, 1);
-    assert.ok(result.hasUpdatedExperience && result.hasExperienceDetails);
+    assert.equal(result.firstRoleCopy, "Design and build n8n, GoHighLevel, and AI workflow systems for lead capture, qualification, routing, and follow-up. Work includes voice AI with Retell AI, CRM pipelines, funnels, and email and SMS journeys, tested and handed off so teams can run them on their own.");
+    assert.deepEqual(result.thirdRoleLabels, ["PREVIOUS", "AUGUST 2021 — AUGUST 2024"]);
+    assert.equal(result.thirdRoleTitle, "Operations & Customer Success");
+    assert.equal(result.thirdRoleSubtitle, "Customer support and operations, small online business and manufacturing shop");
+    assert.equal(result.thirdRoleCopy, "Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. Answering inquiries one by one took hours every day, which later pointed me toward automation.");
+    assert.ok(result.hasExperienceDetails);
     assert.equal(result.exactPositioningOccurrences, 1);
     assert.equal(result.processHeadingOccurrences, 1);
     assert.equal(result.manifestoOccurrences, 1);
