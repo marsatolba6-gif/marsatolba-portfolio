@@ -23,12 +23,11 @@ export const FEATURED_PROJECT_SLUGS = [
 ] as const;
 
 export const NAVIGATION_ITEMS = [
-  ["01", "ABOUT", "#about"],
-  ["02", "WORK", "#work"],
-  ["03", "PROCESS", "#process"],
-  ["04", "EXPERIENCE", "#experience"],
-  ["05", "STACK", "#stack"],
-  ["06", "CONTACT", "#contact"],
+  ["WORK", "#work"],
+  ["HOW I WORK", "#process"],
+  ["ABOUT", "#about"],
+  ["STACK", "#stack"],
+  ["CONTACT", "#contact"],
 ] as const;
 
 /** The only process framework used across About, Process, Method and case studies. */
@@ -38,6 +37,13 @@ export const PROCESS_STEPS = [
   ["03", "BUILD", "Choose only what the system needs, then connect automation, AI, CRM, APIs, and business applications into one dependable flow."],
   ["04", "TEST", "Challenge every branch, field, response, delay, and edge case so the workflow performs beyond the ideal scenario."],
   ["05", "IMPROVE", "Document the logic, review performance, and improve the system as the business, people, and priorities evolve."],
+] as const;
+
+export const STACK_GROUPS = [
+  { label: "AI & LLM WORK", tools: ["AI workflows", "Retell AI", "Groq", "OpenAI"] },
+  { label: "AUTOMATION (n8n)", tools: ["n8n", "JavaScript (basic, mainly within n8n)"] },
+  { label: "INTEGRATIONS & APIS", tools: ["Webhooks", "REST APIs", "OAuth", "Gmail", "Google Sheets", "Google Calendar", "Google Apps Script", "Slack", "Trello", "Supabase (via n8n)"] },
+  { label: "CRM & BUSINESS SYSTEMS (GoHighLevel)", tools: ["GoHighLevel", "Meta Ads Manager", "AppSheet"] },
 ] as const;
 
 export const STACK_TOOLS = [
