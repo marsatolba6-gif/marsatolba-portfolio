@@ -2729,6 +2729,9 @@ section[id] { scroll-margin-top: 72px; }
   .about-experience-photo { width: 120px; height: 120px; }
 }
 @media (max-width: 600px) {
+  .work-intro { flex-direction: column; align-items: flex-start; gap: 18px; min-height: 0; }
+  .work-intro h2 { font-size: clamp(3.2rem,12vw,5rem); }
+  .work-index { text-align: left; max-width: 100%; }
   .hero-title.hero-title-simplified { font-size: clamp(2.15rem,9.3vw,3.8rem); line-height: 1; padding-inline: 16px; }
   .hero-simplified .hero-meta { top: 85px; }
   .hero-simplified .hero-meta p { font-size: 11px; line-height: 1.5; }
