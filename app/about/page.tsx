@@ -16,10 +16,12 @@ const whatIDo = [
 const approach =
   "Before automating anything, I ask where the team is losing time, where leads or tasks are falling through, and which steps should be automated and which simply need a better process. I build systems that are clear, practical, and maintainable.";
 
+const aboutText = "I started in customer support and operations, where talking with clients all day showed me how much time repetitive replies take. That's why I build systems that protect the human side of the work.";
+
 const background = [
   "AI Automation Specialist (Freelance), March 2025 to present.",
   "AI Automation Developer (Independent Projects), September 2024 to March 2025.",
-  "Operations & Customer Success, Local Businesses and Personal Ventures, August 2021 to August 2024.",
+  "Operations & Customer Success · Aug 2021 – Aug 2024. Customer support and operations, small online business and manufacturing shop.",
 ] as const;
 
 const tools = [
@@ -118,12 +120,7 @@ export default function AboutPage() {
           </ol>
 
           <div className="case-hero-summary">
-            <p>
-              I began in people-focused operations and
-              customer success, where I learned to see
-              the hidden handoffs, delays, and repetitive
-              work shaping every customer and team experience.
-            </p>
+            <p>{aboutText}</p>
           </div>
         </section>
 
