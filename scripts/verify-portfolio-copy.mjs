@@ -24,6 +24,44 @@ assert.equal(home.includes("Elevate. Automate. Excel."), false, "No duplicated d
 assert.ok(home.includes("Automation that makes sure no lead goes unanswered."));
 assert.ok(home.includes("Book a call"));
 assert.ok(home.includes("See RoofFlow"));
+const projectSource = await readFile("app/projects.ts", "utf8");
+const workEntries = [...projectSource.matchAll(
+  /    num: "(\d{2})",\n    slug: "([^"]+)",\n    name: "([^"]+)",\n    shortName: "([^"]+)",\n    category: "([^"]+)",\n    workLine: "([^"]+)"/g
+)];
+assert.equal(workEntries.length, 6, "All six projects must have short Work-section descriptions");
+const expectedWorkOrder = [
+  "roofflow-voice-ai",
+  "ai-customer-support-automation",
+  "ai-marketing-content-engine",
+  "ai-email-assistant",
+  "gohighlevel-workflows",
+  "gohighlevel-landing-pages-funnels",
+];
+const entriesBySlug = new Map(workEntries.map(match => [match[2], match]));
+assert.deepEqual([...entriesBySlug.keys()].sort(), [...expectedWorkOrder].sort());
+for (const [index, slug] of expectedWorkOrder.entries()) {
+  const entry = entriesBySlug.get(slug);
+  assert.equal(entry?.[1], String(index + 1).padStart(2, "0"), "Wrong number for " + slug);
+  const description = entry[6];
+  assert.ok(description.trim().split(/\s+/).length <= 12, "Too many words for " + slug);
+  const blockStart = projectSource.indexOf(entry[0]);
+  const blockEnd = projectSource.indexOf("\n  {", blockStart + entry[0].length);
+  const block = projectSource.slice(blockStart, blockEnd < 0 ? undefined : blockEnd);
+  const system = block.match(/    system: "([^"]+)"/)?.[1];
+  const value = block.match(/    value: "([^"]+)"/)?.[1];
+  assert.ok(system?.includes(description) || value?.includes(description),
+    "Work description must be an exact case-study excerpt for " + slug);
+}
+assert.ok(home.includes("FEATURED / {featuredProject.num} / VOICE AI"));
+assert.ok(home.includes('work-featured-line">{featuredProject.workLine}'));
+assert.ok(home.includes('work-list-description">{project.workLine}'));
+assert.ok(home.includes("FIVE MORE SYSTEMS</span><span>02—06"));
+assert.ok(home.includes("Demo · Sample data"));
+const layout = await readFile("app/layout.tsx", "utf8");
+const manifest = await readFile("app/manifest.ts", "utf8");
+assert.ok(layout.includes('themeColor: "#000000"'), "Mobile theme-color should match the dark section background");
+assert.ok(manifest.includes('theme_color: "#000000"'), "PWA theme color should match the meta theme color");
+
 assert.equal(home.includes("proof-preview"), false, "Remove duplicate early work proof");
 assert.equal(home.includes("about-assembly"), false, "Remove duplicate scrolling About chapter");
 assert.equal(home.includes("manifesto-flow"), false, "Use a short manifesto strip");
