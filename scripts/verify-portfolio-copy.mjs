@@ -32,7 +32,7 @@ assert.ok(home.includes('className="manifesto-strip-quote reveal">{MANIFESTO_QUO
 assert.equal(home.includes("I began in people-focused operations and customer success"), false);
 assert.ok(home.includes("I started in customer support and operations, where talking with clients all day showed me how much time repetitive replies take. That's why I build systems that protect the human side of the work."));
 assert.ok(home.includes("Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. People skills and clear communication carried the work. Answering inquiries one by one took hours every day, which is the problem that later pointed me toward automation."));
-assert.ok(home.includes("Results: about 40% growth in [CONFIRMED METRIC] at the manufacturing shop, and about 80% more [CONFIRMED METRIC, e.g. reach/traffic] for the online business over four weeks."));
+assert.ok(!home.includes("[CONFIRMED METRIC]") && !home.includes("about 40% growth") && !home.includes("about 80% more"), "Do not publish unconfirmed metric placeholders");
 const aboutPage = await readFile("app/about/page.tsx", "utf8");
 assert.equal(aboutPage.includes("I began in people-focused operations and"), false);
 assert.ok(aboutPage.includes("Operations & Customer Success · Aug 2021 – Aug 2024."));

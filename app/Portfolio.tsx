@@ -431,7 +431,6 @@ export default function Portfolio() {
               <div><h3>Operations &amp; Customer Success · Aug 2021 – Aug 2024</h3><p>Customer support and operations, small online business and manufacturing shop</p></div>
               <div>
                 <p>{"Ran customer support for a small online business and managed daily operations for a manufacturing shop, speaking directly with nearly all clients. People skills and clear communication carried the work. Answering inquiries one by one took hours every day, which is the problem that later pointed me toward automation."}</p>
-                <p>{"Results: about 40% growth in [CONFIRMED METRIC] at the manufacturing shop, and about 80% more [CONFIRMED METRIC, e.g. reach/traffic] for the online business over four weeks."}</p>
               </div>
             </article>
           </div>

@@ -61,7 +61,7 @@ try {
         oldBackgroundOccurrences: count("I began in people-focused operations and customer success"),
         newBackgroundOccurrences: count("I started in customer support and operations"),
         hasUpdatedExperience: mainText.includes("Operations & Customer Success · Aug 2021 – Aug 2024"),
-        hasExperienceDetails: mainText.includes("Ran customer support for a small online business") && mainText.includes("about 40% growth in [CONFIRMED METRIC]"),
+        hasExperienceDetails: mainText.includes("Ran customer support for a small online business") && !mainText.includes("[CONFIRMED METRIC]"),
         exactPositioningOccurrences: count("AI Automation Specialist helping agencies and service businesses automate operations and lead follow-up with n8n, GoHighLevel, and AI workflows."),
         processHeadingOccurrences: count("From Friction"),
         manifestoOccurrences: many(".manifesto-strip blockquote").length,
