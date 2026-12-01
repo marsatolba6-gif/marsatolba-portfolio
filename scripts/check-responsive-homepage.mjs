@@ -38,6 +38,14 @@ try {
         documentWidth: document.documentElement.scrollWidth,
         bodyWidth: document.body.scrollWidth,
         overflowing,
+        overflowCandidates: many("main *").filter(el => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.right > window.innerWidth + 1 && rect.left < window.innerWidth;
+        }).sort((a,b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right).slice(0,12).map(el => ({
+          name: el.tagName.toLowerCase(), cls: String(el.className?.baseVal ?? el.className).slice(0,100),
+          right: Math.round(el.getBoundingClientRect().right * 10)/10, left: Math.round(el.getBoundingClientRect().left * 10)/10,
+        })),
         headline: one("main h1")?.textContent?.trim(),
         heroCTAs: many(".hero-action-row a").map(a => a.textContent.trim()),
         caseUrls: [one(".work-featured")?.getAttribute("href"), ...many(".work-list-case").map(a => a.getAttribute("href"))],
