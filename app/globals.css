@@ -2748,3 +2748,6 @@ section[id] { scroll-margin-top: 72px; }
   .stack-groups article { padding: 20px; }
   .manifesto-strip-quote { font-size: clamp(1.35rem,5.3vw,2rem); overflow-wrap: anywhere; }
 }
+
+/* Keep the existing work-index typography while allowing the new case-study excerpts to wrap. */
+.work-list-title em.work-list-description { white-space: normal; overflow: visible; text-overflow: clip; }

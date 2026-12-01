@@ -13,6 +13,7 @@ export type Project = {
   name: string;
   shortName: string;
   category: string;
+  workLine: string;
   demoTag?: "DEMO · SAMPLE DATA";
   buildNote?: "Demo built with sample data";
   layout: "portrait" | "landscape" | "wide";
@@ -38,11 +39,12 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    num: "01",
+    num: "02",
     slug: "ai-customer-support-automation",
     name: "AI-Powered Customer Support Automation",
     shortName: "AI Customer Support",
     category: "AI OPERATIONS",
+    workLine: "An n8n workflow that retrieves Gmail messages, prepares the email data",
     buildNote: "Demo built with sample data",
     layout: "portrait",
     image: "/assets/ai-customer-support-automation.png",
@@ -67,11 +69,12 @@ export const projects: Project[] = [
     tools: ["n8n", "Gmail", "AI model", "Slack", "Google Sheets"],
   },
   {
-    num: "02",
+    num: "03",
     slug: "ai-marketing-content-engine",
     name: "AI Marketing Content Engine",
     shortName: "Marketing Content Engine",
     category: "AI MARKETING AUTOMATION",
+    workLine: "Turns a repetitive multi-step content preparation process into one connected automated workflow.",
     layout: "landscape",
     image: "/assets/ai-content-pipeline-final.png",
     gallery: ["/assets/ai-content-pipeline-final.png", "/assets/ai-content-pipeline-merge.png", "/assets/ai-content-pipeline-error-fix.png"],
@@ -95,11 +98,12 @@ export const projects: Project[] = [
     tools: ["n8n", "Groq", "Google Sheets", "Gmail", "Structured Output Parsers"],
   },
   {
-    num: "03",
+    num: "04",
     slug: "ai-email-assistant",
     name: "AI Email Assistant",
     shortName: "AI Email Assistant",
     category: "AI WORKFLOW",
+    workLine: "A scheduled n8n workflow that retrieves Gmail messages",
     layout: "portrait",
     image: "/assets/ai-email-assistant.png",
     gallery: ["/assets/ai-email-assistant.png", "/assets/gmail-read-assess-automation.png"],
@@ -123,11 +127,12 @@ export const projects: Project[] = [
     tools: ["n8n", "Gmail", "OpenAI", "Google Sheets"],
   },
   {
-    num: "04",
+    num: "05",
     slug: "gohighlevel-workflows",
     name: "GoHighLevel Workflows",
     shortName: "GoHighLevel Workflows",
     category: "CRM AUTOMATION",
+    workLine: "A GoHighLevel lead-capture and qualification workflow that creates pipeline opportunities",
     buildNote: "Demo built with sample data",
     layout: "wide",
     image: "/assets/ghl-lead-conversion-1.png",
@@ -152,11 +157,12 @@ export const projects: Project[] = [
     tools: ["GoHighLevel", "Pipelines", "Workflows", "Forms", "Custom Fields", "Email/SMS Automation"],
   },
   {
-    num: "05",
+    num: "06",
     slug: "gohighlevel-landing-pages-funnels",
     name: "GoHighLevel Landing Pages & Funnels",
     shortName: "Landing Pages & Funnels",
     category: "BUSINESS SYSTEMS",
+    workLine: "Branded GoHighLevel landing pages and funnel structures connected to forms, calendars",
     layout: "landscape",
     image: "/assets/ghl-landing-page-1.webp",
     gallery: ["/assets/ghl-landing-page-1.webp", "/assets/ghl-landing-page-2.png"],
@@ -180,11 +186,12 @@ export const projects: Project[] = [
     tools: ["GoHighLevel", "Landing Pages", "Forms", "Calendars", "Funnels", "CRM Workflows"],
   },
   {
-    num: "06",
+    num: "01",
     slug: "roofflow-voice-ai",
     name: "RoofFlow Voice AI",
     shortName: "RoofFlow Voice AI",
     category: "VOICE AI / CRM AUTOMATION",
+    workLine: "An inbound AI voice receptionist and lead qualification automation",
     demoTag: "DEMO · SAMPLE DATA",
     buildNote: "Demo built with sample data",
     layout: "wide",

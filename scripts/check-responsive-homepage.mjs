@@ -50,6 +50,13 @@ try {
         heroCTAs: many(".hero-action-row a").map(a => a.textContent.trim()),
         caseUrls: [one(".work-featured")?.getAttribute("href"), ...many(".work-list-case").map(a => a.getAttribute("href"))],
         featuredDemo: one(".work-featured .project-demo-tag")?.textContent?.trim(),
+        featuredNumber: one(".work-featured-copy > p.eyebrow")?.textContent?.includes("01"),
+        featuredWorkLine: one(".work-featured-line")?.textContent?.trim(),
+        otherNumbers: many(".work-list-num").map(el => el.textContent.trim()),
+        otherWorkLines: many(".work-list-description").map(el => el.textContent.trim()),
+        clippedWorkLines: many(".work-list-description").filter(el => el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2).length,
+        workIndexRange: one(".work-browser-bar > span:last-child")?.textContent?.trim(),
+        browserThemeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content"),
         stepCount: many("#process .process-step").length,
         timelineRows: many("#about .timeline-row").length,
         stackGroups: many("#stack .stack-groups article").length,
@@ -81,6 +88,16 @@ try {
     assert.equal(new Set(result.caseUrls).size, 6);
     assert.equal(result.caseUrls[0], "/work/roofflow-voice-ai");
     assert.equal(result.featuredDemo, "Demo · Sample data");
+    assert.equal(result.featuredNumber, true);
+    assert.deepEqual(result.otherNumbers, ["02", "03", "04", "05", "06"]);
+    assert.equal(result.workIndexRange, "02—06");
+    assert.equal(result.browserThemeColor, "#000000");
+    assert.equal(result.clippedWorkLines, 0);
+    assert.equal(result.otherWorkLines.length, 5);
+    assert.equal(result.featuredWorkLine, "An inbound AI voice receptionist and lead qualification automation");
+    for (const line of [result.featuredWorkLine, ...result.otherWorkLines]) {
+      assert.ok(line.trim().split(/\s+/).length <= 12, "Work summary too long");
+    }
     assert.equal(result.stepCount, 5);
     assert.equal(result.timelineRows, 3);
     assert.equal(result.stackGroups, 4);

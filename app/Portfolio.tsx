@@ -341,8 +341,9 @@ export default function Portfolio() {
           {featuredProject && (
             <Link className="work-featured reveal" href={`/work/${featuredProject.slug}`} onClick={() => track("Case Study Opened", { project: featuredProject.slug, source: "featured" })}>
               <div className="work-featured-copy">
-                <p className="eyebrow inverse">FEATURED / VOICE AI <span className="project-demo-tag">Demo · Sample data</span></p>
+                <p className="eyebrow inverse">FEATURED / {featuredProject.num} / VOICE AI <span className="project-demo-tag">Demo · Sample data</span></p>
                 <h3>{featuredProject.name}</h3>
+                <p className="eyebrow inverse work-featured-line">{featuredProject.workLine}</p>
                 <p>{featuredProject.value}</p>
                 <strong>READ CASE STUDY ↗</strong>
               </div>
@@ -353,7 +354,7 @@ export default function Portfolio() {
           )}
           <p className="work-section-note">{PROJECT_SCOPE}</p>
           <div className="work-browser reveal">
-            <div className="work-browser-bar"><span>MARS / WORK INDEX</span><span>FIVE MORE SYSTEMS</span><span>01—05</span></div>
+            <div className="work-browser-bar"><span>MARS / WORK INDEX</span><span>FIVE MORE SYSTEMS</span><span>02—06</span></div>
             <div className="work-browser-layout" onMouseLeave={() => setWorkPreviewVisible(false)}>
               <div className="work-list" aria-label="Selected systems">
                 {otherProjects.map((project) => (
@@ -371,7 +372,7 @@ export default function Portfolio() {
                       onClick={(event) => openProject(project, event.currentTarget)}
                     >
                       <span className="work-list-num">{project.num}</span>
-                      <span className="work-list-title"><strong>{project.name}</strong><em>{project.category}</em></span>
+                      <span className="work-list-title"><strong>{project.name}</strong><em className="work-list-description">{project.workLine}</em><em>{project.category}</em></span>
                                             <span className="work-list-arrow">QUICK VIEW</span>
                     </button>
                     <Link className="work-list-case" href={`/work/${project.slug}`} aria-label={`Read full case study: ${project.name}`} onClick={() => track("Case Study Opened", { project: project.slug, source: "work_index" })}>CASE ↗</Link>
