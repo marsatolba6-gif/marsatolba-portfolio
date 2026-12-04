@@ -32,27 +32,26 @@ export const NAVIGATION_ITEMS = [
 
 /** The only process framework used across About, Process, Method and case studies. */
 export const PROCESS_STEPS = [
-  ["01", "DISCOVER", "Begin with the people, the purpose, and the outcome. Find the handoffs, delays, and repetitive work shaping the process."],
-  ["02", "MAP", "Turn the process into a clear system of triggers, decisions, data, responsibilities, exceptions, and measurable outcomes."],
-  ["03", "BUILD", "Choose only what the system needs, then connect automation, AI, CRM, APIs, and business applications into one dependable flow."],
-  ["04", "TEST", "Challenge every branch, field, response, delay, and edge case so the workflow performs beyond the ideal scenario."],
-  ["05", "IMPROVE", "Document the logic, review performance, and improve the system as the business, people, and priorities evolve."],
+  ["01", "DISCOVER", "Start with the people, the purpose, and the outcome. Map the handoffs, delays, and repetitive work that drain the team."],
+  ["02", "MAP", "Turn the process into a system: triggers, decisions, data contracts, owners, exceptions, and measurable outcomes — documented before a single node is placed."],
+  ["03", "BUILD", "Select only what the system needs. Connect n8n, AI, CRM, APIs, and business apps into one flow — no vendor bloat, no fragile daisy-chains."],
+  ["04", "TEST", "Stress-test every branch, field, delay, and edge case. Simulate load, bad data, API failures, human errors. Ship only what survives."],
+  ["05", "IMPROVE", "Handoff includes living docs, video walkthroughs, and a 30-day support window. Review metrics monthly; evolve the system as you scale."],
 ] as const;
 
 export const STACK_GROUPS = [
-  { label: "AI & LLM WORK", tools: ["AI workflows", "Retell AI", "Groq", "OpenAI"] },
-  { label: "AUTOMATION (n8n)", tools: ["n8n", "JavaScript (basic, mainly within n8n)"] },
-  { label: "INTEGRATIONS & APIS", tools: ["Webhooks", "REST APIs", "OAuth", "Gmail", "Google Sheets", "Google Calendar", "Google Apps Script", "Slack", "Trello", "Supabase (via n8n)"] },
-  { label: "CRM & BUSINESS SYSTEMS (GoHighLevel)", tools: ["GoHighLevel", "Meta Ads Manager", "AppSheet"] },
+  { label: "AI & LLM WORK", tools: ["OpenAI (GPT-4o, 4o-mini)", "Groq (Llama 3, Mixtral)", "Retell AI (Voice)", "Prompt Design & Structured Outputs", "Conditional Routing", "Data Transformation"] },
+  { label: "AUTOMATION (n8n)", tools: ["n8n (Self-hosted & Cloud)", "JavaScript (Expressions & Function Nodes)", "Custom/Community Nodes", "Webhooks & OAuth", "Error Handling & Retries", "Queue Mode & Scaling"] },
+  { label: "CRM & BUSINESS SYSTEMS (GoHighLevel)", tools: ["Pipelines & Opportunities", "Workflows & Triggers", "Forms, Surveys, Calendars", "Email / SMS / Voicemail Drops", "Landing Pages & Funnels", "Meta Ads Manager Integration"] },
+  { label: "INTEGRATIONS & APIs", tools: ["REST APIs & Webhooks", "OAuth 2.0 / API Keys", "Gmail, Sheets, Calendar", "Google Apps Script", "Slack, Trello, Supabase", "AppSheet, Custom Webhooks"] },
 ] as const;
 
 export const STACK_TOOLS = [
-  "n8n", "GoHighLevel", "AI workflows", "Retell AI", "Groq", "OpenAI",
-  "Webhooks", "REST APIs", "OAuth", "Gmail", "Google Sheets", "Google Calendar",
-  "Google Apps Script", "AppSheet", "Slack", "Trello", "Meta Ads Manager",
-  "Supabase (via n8n)", "JavaScript (basic, mainly within n8n)",
+  "n8n", "GoHighLevel", "Retell AI", "OpenAI", "Groq", "AI workflows",
+  "Prompt Design", "Structured Outputs", "Webhooks", "REST APIs", "OAuth", "Gmail",
+  "Google Sheets", "Google Calendar", "Google Apps Script", "Slack", "Trello",
+  "AppSheet", "Meta Ads Manager", "Supabase (via n8n)", "JavaScript (Expressions & Function Nodes)",
 ] as const;
-
 
 /** Requested descriptive skills, shown inside their existing Stack cards. */
 export const STACK_DETAILS = {
