@@ -57,8 +57,6 @@ export default function ContactForm() {
       setStatus("success");
       track("Contact Form Submitted", { project_type: projectType || "Not specified", provider: "formsubmit" });
     } catch {
-      // A dropped connection or non-JSON reply does not prove delivery failed.
-      // Preserve the entered form so the visitor can contact us another way.
       setDeliveryMessage("I couldn't confirm whether FormSubmit received your message. Please avoid submitting it again immediately.");
       setStatus("unconfirmed");
       track("Contact Confirmation Delayed", { project_type: projectType || "Not specified", provider: "formsubmit" });
@@ -87,9 +85,14 @@ export default function ContactForm() {
       </div>
       <div className="form-row">
         <label><span>COMPANY / TEAM</span><input name="company" type="text" autoComplete="organization" maxLength={150} placeholder="Optional" /></label>
-        <label><span>WHAT ARE WE BUILDING? *</span><select name="projectType" defaultValue="" required><option value="" disabled>Select a system</option>{PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
+        <label><span>WHAT ARE WE BUILDING? *</span><select name="projectType" defaultValue="" required>
+          <option value="" disabled>Select a system</option>
+          {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+        </select></label>
       </div>
-      <label className="message-field"><span>WHAT PROCESS WOULD YOU LIKE TO IMPROVE? *</span><textarea name="message" required maxLength={3000} rows={5} placeholder="Share the process, bottleneck, or outcome you have in mind." /></label>
+      <div className="form-row">
+        <label><span>WHAT PROCESS WOULD YOU LIKE TO IMPROVE? *</span><textarea name="message" required maxLength={3000} rows={5} placeholder="e.g., 'We miss after-hours roofing calls. Need AI voice agent that qualifies urgency, logs to GHL, and books emergency dispatch.'" /></textarea></label>
+      </div>
       <div className="form-submit">
         <button className="contact-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? "SENDING…" : "DISCUSS A SYSTEM"}<span>↗</span></button>
         <p className={`form-status is-${status}`} role="status" aria-live="polite" aria-atomic="true">
@@ -98,7 +101,7 @@ export default function ContactForm() {
           {status === "error" && <>{errorMessage} <a href={`mailto:${SITE_CONFIG.email}`}>Email me directly</a> or <button type="button" onClick={copyEmail}>{copied ? "EMAIL COPIED" : "COPY EMAIL"}</button>.</>}
         </p>
       </div>
-      <p className="form-privacy">FormSubmit delivers your enquiry to my email. Your details are used only to respond and are not added to a mailing list.</p>
+      <p className="form-privacy">FormSubmit delivers your enquiry to my email. Your details are used only to respond — never added to a list. Reply within 24 hours.</p>
       <noscript><p className="form-privacy">JavaScript is not required to read this page. For the easiest way to reach me, email <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>.</p></noscript>
     </form>
   );
