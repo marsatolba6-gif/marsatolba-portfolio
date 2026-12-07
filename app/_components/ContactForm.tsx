@@ -45,8 +45,6 @@ export default function ContactForm() {
       });
       const result: unknown = await response.json();
 
-      // FormSubmit can respond with HTTP 200 when a submission is rejected.
-      // Only its explicit success value confirms acceptance.
       if (!response.ok || !isFormSubmitSuccess(result)) {
         setErrorMessage(getFormSubmitError(result));
         setStatus("error");
@@ -85,23 +83,28 @@ export default function ContactForm() {
       </div>
       <div className="form-row">
         <label><span>COMPANY / TEAM</span><input name="company" type="text" autoComplete="organization" maxLength={150} placeholder="Optional" /></label>
-        <label><span>WHAT ARE WE BUILDING? *</span><select name="projectType" defaultValue="" required>
-          <option value="" disabled>Select a system</option>
-          {PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-        </select></label>
+        <label><span>WHAT ARE WE BUILDING? *</span><select name="projectType" defaultValue="" required><option value="" disabled>Select a system</option>{PROJECT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
       </div>
-      <div className="form-row">
-        <label><span>WHAT PROCESS WOULD YOU LIKE TO IMPROVE? *</span><textarea name="message" required maxLength={3000} rows={5} placeholder="e.g., 'We miss after-hours roofing calls. Need AI voice agent that qualifies urgency, logs to GHL, and books emergency dispatch.'" /></textarea></label>
-      </div>
+      <label className="message-field"><span>WHAT PROCESS WOULD YOU LIKE TO IMPROVE? *</span><textarea name="message" required maxLength={3000} rows={5} placeholder="e.g., 'We miss after-hours roofing calls. Need AI voice agent that qualifies urgency, logs to GHL, and books emergency dispatch.'" /></label>
       <div className="form-submit">
         <button className="contact-submit" type="submit" disabled={status === "sending"}>{status === "sending" ? "SENDING…" : "DISCUSS A SYSTEM"}<span>↗</span></button>
         <p className={`form-status is-${status}`} role="status" aria-live="polite" aria-atomic="true">
           {status === "success" && "Message sent. Thank you — I'll review your enquiry and reply by email."}
-          {status === "unconfirmed" && <>{deliveryMessage} <a href={`mailto:${SITE_CONFIG.email}`}>Email directly if needed</a>.</>}
-          {status === "error" && <>{errorMessage} <a href={`mailto:${SITE_CONFIG.email}`}>Email me directly</a> or <button type="button" onClick={copyEmail}>{copied ? "EMAIL COPIED" : "COPY EMAIL"}</button>.</>}
+          {status === "unconfirmed" && (
+            <>
+              {deliveryMessage} <a href={`mailto:${SITE_CONFIG.email}`}>Email directly if needed</a>.
+            </>
+          )}
+          {status === "error" && (
+            <>
+              {errorMessage} <a href={`mailto:${SITE_CONFIG.email}`}>Email me directly</a>
+              {" or "}
+              <button type="button" onClick={copyEmail}>{copied ? "EMAIL COPIED" : "COPY EMAIL"}</button>.
+            </>
+          )}
         </p>
       </div>
-      <p className="form-privacy">FormSubmit delivers your enquiry to my email. Your details are used only to respond — never added to a list. Reply within 24 hours.</p>
+      <p className="form-privacy">FormSubmit delivers your enquiry to my email. Your details are used only to respond — never added to a mailing list.</p>
       <noscript><p className="form-privacy">JavaScript is not required to read this page. For the easiest way to reach me, email <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>.</p></noscript>
     </form>
   );
